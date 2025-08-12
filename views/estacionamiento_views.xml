@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- VISTAS -->
+
+  <!-- Vista Cliente -->
+  <record id="estacionamiento_cliente" model="ir.ui.view">
+    <field name="name">Lista de Cliente</field>
+    <field name="model">estacionamiento.cliente</field>
+    <field name="type">list</field>
+    <field name="arch" type="xml">
+      <list string="Cliente" >
+        <field name="nombre"/>
+        <field name="dni"/>
+        <field name="tel"/>
+        <field name="correo"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- Vista Vehiculo -->
+  <record id="estacionamiento_vehiculo" model="ir.ui.view">
+    <field name="name">Lista de vehiculos</field>
+    <field name="model">estacionamiento.vehiculo</field>
+    <field name="type">list</field>
+    <field name="arch" type="xml">
+      <list string="Vehiculos">
+        <field name="patente"/>
+        <field name="marca"/>
+        <field name="modelo"/>
+        <field name="clienteId"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- Vista Lugares -->
+  <record id="view_form_estacionamiento_lugar" model="ir.ui.view">
+        <field name="name">estacionamiento.lugar.form</field>
+        <field name="model">estacionamiento.lugar</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Plaza">
+                <sheet>
+                    <group>
+                        <field name="nombre"/>
+                        <field name="ocupado"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+  </record>
+  
+  <!-- Vista Lugares kanban-->
+  <record id="view_kanban_estacionamiento_lugar" model="ir.ui.view">
+    <field name="name">estacionamiento.lugar.kanban</field>
+    <field name="model">estacionamiento.lugar</field>
+    <field name="arch" type="xml">
+        <kanban>
+            <field name="nombre"/>
+            <field name="ocupado"/>
+            <field name="vehiculo_actual_id"/>
+            <templates>
+                <t t-name="kanban-box">
+                    <div t-attf-class="oe_kanban_card o_kanban_record p-3 mb-2 rounded shadow-sm {{ record.ocupado.raw_value and 'bg-danger text-white' or 'bg-success text-white' }}">
+                        <div class="o_kanban_details">
+                            <strong class="d-block text-lg mb-2">
+                                <field name="nombre"/>
+                            </strong>
+                            <div>
+                                Estado:
+                                <span t-esc="record.ocupado.raw_value and 'Ocupado' or 'Libre'"/>
+                            </div>
+                            <t t-if="record.ocupado.raw_value and record.vehiculo_actual_id.value">
+                                <div>
+                                    Vehículo: <t t-esc="record.vehiculo_actual_id.value"/>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+            </templates>
+        </kanban>
+    </field>
+  </record>
+
+  <!-- Vista Movimientos -->
+  <record id="view_form_estacionamiento_movimiento" model="ir.ui.view">
+        <field name="name">estacionamiento.movimiento.form</field>
+        <field name="model">estacionamiento.movimiento</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Movimiento">
+                <sheet>
+                    <group>
+                        <field name="vehiculo_id"/>
+                        <field name="lugar_id"/>
+                        <field name="estado"/>
+                        <field name="hora_entrada" readonly="1" modifiers="{'invisible': [['show_hora_entrada', '=', False]]}"/>
+                        <field name="hora_salida" modifiers="{'invisible': [['show_hora_salida', '=', False]]}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+  </record>
+
+  <!-- Vista Movimiento entrada -->
+  <record id="view_form_estacionamiento_movimiento_entrada" model="ir.ui.view">
+        <field name="name">estacionamiento.movimiento.entrada.form</field>
+        <field name="model">estacionamiento.movimiento</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Movimiento">
+                <sheet>
+                    <group>
+                        <field name="vehiculo_id"/>
+                        <field name="lugar_id"/>
+                        <field name="estado"/>
+                        <field name="hora_entrada" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+  </record>
+
+  <!-- Vista Movimiento salida -->
+  <record id="view_form_estacionamiento_movimiento_salida" model="ir.ui.view">
+        <field name="name">estacionamiento.movimiento.salida.form</field>
+        <field name="model">estacionamiento.movimiento</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Salida de Vehículo">
+                <sheet>
+                    <group>
+                        <field name="vehiculo_id"/>
+                        <field name="lugar_id" />
+                        <field name="estado"/>
+                        <field name="hora_entrada"/>
+                        <field name="hora_salida"/>
+                        <field name="tiempo_total" readonly="1"/>
+                        <field name="total_a_pagar" readonly="1"/>
+                        <button name="marcar_salida" string="Marcar salida" type="object" class="btn-primary" modifiers="{'invisible': [('estado', '=', 'retirado')]}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+  </record>
+
+  <!-- Vista tipo lista de movimientos -->
+  <record id="view_list_estacionamiento_movimiento" model="ir.ui.view">
+    <field name="name">estacionamiento.movimiento.list</field>
+    <field name="model">estacionamiento.movimiento</field>
+    <field name="arch" type="xml">
+        <list string="Movimientos de Estacionamiento">
+            <field name="vehiculo_id"/>
+            <field name="lugar_id"/>
+            <field name="hora_entrada"/>
+            <field name="hora_salida"/>
+            <field name="estado"/>
+            <field name="total_a_pagar"/>
+        </list>
+    </field>
+  </record>
+
+  <!-- Vista Cobro/Tarifas -->
+  <record id="view_form_estacionamiento_cobro" model="ir.ui.view">
+        <field name="name">estacionamiento.cobro.form</field>
+        <field name="model">estacionamiento.cobro</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form string="Configuración de Tarifas">
+                <sheet>
+                  <group>
+                      <field name="editable"/>
+                      <field name="tarifa_hora" modifiers="{'readonly': [('editable', '=', False)]}"/>
+                      <field name="tarifa_dia" readonly="1"/>
+                      <field name="tarifa_semana" readonly="1"/>
+                      <field name="tarifa_mes" readonly="1"/>
+                  </group>
+                </sheet>
+            </form>
+        </field>
+  </record>
+  
+    
+  <!-- Actions -->
+
+  <record id="estacionamiento_cliente_accion" model="ir.actions.act_window">
+      <field name="name">Clientes</field>
+      <field name="res_model">estacionamiento.cliente</field>
+      <field name="type">ir.actions.act_window</field>
+      <field name="view_mode">list,form</field>
+  </record>
+
+   <record id="estacionamiento_vehiculo_accion" model="ir.actions.act_window">
+      <field name="name">Vehiculos</field>
+      <field name="res_model">estacionamiento.vehiculo</field>
+      <field name="type">ir.actions.act_window</field>
+      <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="estacionamiento_lugar_accion" model="ir.actions.act_window">
+      <field name="name">Lugares</field>
+      <field name="res_model">estacionamiento.lugar</field>
+      <field name="type">ir.actions.act_window</field>
+      <field name="view_mode">kanban,form</field>
+  </record>
+
+  <record id="estacionamiento_movimiento_accion" model="ir.actions.act_window">
+      <field name="name">Movimientos</field>
+      <field name="res_model">estacionamiento.movimiento</field>
+      <field name="type">ir.actions.act_window</field>
+      <field name="view_mode">form</field>
+  </record>
+
+  <!-- Movimiento ENTRADA accion-->
+  <record id="action_movimiento_entrada" model="ir.actions.act_window">
+      <field name="name">Movimientos Entrada</field>
+      <field name="res_model">estacionamiento.movimiento</field>
+      <field name="view_mode">form</field>
+      <field name="domain">[('estado','=','ingresado')]</field>
+      <field name="context">{'default_estado': 'ingresado'}</field>
+      <field name="view_id" ref="view_form_estacionamiento_movimiento_entrada"/>
+  </record>
+
+  <!-- Movimiento SALIDA accion-->
+  <record id="action_movimiento_salida" model="ir.actions.act_window">
+      <field name="name">Movimientos Salida</field>
+      <field name="res_model">estacionamiento.movimiento</field>
+      <field name="view_mode">form</field>
+      <field name="domain">[('estado','=','retirado')]</field>
+      <field name="context">{'default_estado': 'retirado'}</field>
+      <field name="view_id" ref="view_form_estacionamiento_movimiento_salida"/>
+  </record> 
+
+  <record id="action_estacionamiento_movimiento" model="ir.actions.act_window">
+    <field name="name">Movimientos</field>
+    <field name="res_model">estacionamiento.movimiento</field>
+    <field name="view_mode">list</field>
+  </record>  
+
+  <record id="estacionamiento_cobros_accion" model="ir.actions.act_window">
+      <field name="name">Cobros/Tarifas</field>
+      <field name="res_model">estacionamiento.cobro</field>
+      <field name="type">ir.actions.act_window</field>
+      <field name="view_mode">form</field>
+  </record>  
+
+<!-- MENÚ -->
+
+  <menuitem id="estacionamiento_menu" name="Estacionamiento" />
+
+  <menuitem id="Estacionamiento_clientes_menu"
+    name="Clientes"
+    parent="estacionamiento_menu"
+    action="estacionamiento_cliente_accion"
+    sequence="1"
+  />
+
+  <menuitem id="Estacionamiento_vehiculo_menu"
+    name="Vehiculos"
+    parent="estacionamiento_menu"
+    action="estacionamiento_vehiculo_accion"
+    sequence="2"
+  />
+
+  <menuitem id="menu_estacionamiento_lugar"
+   name="Lugares" 
+   parent="estacionamiento_menu"
+   action="estacionamiento_lugar_accion"
+   sequence="3"
+  />
+
+  <menuitem id="menu_estacionamiento_lugar_kanban"
+   name="Estado Lugares-Kanban" 
+   parent="menu_estacionamiento_lugar"
+   action="estacionamiento_lugar_accion"
+  />
+
+  <menuitem id="menu_estacionamiento_movimiento"
+   name="Movimientos"
+   parent="estacionamiento_menu"
+   action="estacionamiento_movimiento_accion"
+   sequence="4"
+  />
+
+  <menuitem id="menu_movimiento_entrada"
+    name="Entrada Vehiculos"
+    parent="menu_estacionamiento_movimiento"
+    action="action_movimiento_entrada"
+  />
+
+  <menuitem id="menu_movimiento_salida"
+    name="Salida Vehiculos"
+    parent="menu_estacionamiento_movimiento"
+    action="action_movimiento_salida" 
+  />
+
+  <menuitem id="menu_estacionamiento_movimiento_lista"
+    name="Lista de Movimientos"
+    parent="menu_estacionamiento_movimiento"
+    action="action_estacionamiento_movimiento"
+  />
+
+  <menuitem id="menu_estacionamiento_cobros"
+    name="Tarifas/Cobros"
+    parent="estacionamiento_menu"
+    action="estacionamiento_cobros_accion" 
+    sequence="5"
+  />
+
+</odoo>
